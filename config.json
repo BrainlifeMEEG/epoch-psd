@@ -1,0 +1,12 @@
+{
+    "epo": "in_dir/epo.fif",
+    "fmin": 0,
+    "fmax": 40,
+    "tmin": null,
+    "tmax": null,
+    "bandwidth": null,
+    "adaptive": false,
+    "low_bias": true,
+    "normalization": "length",
+    "proj": false
+}
