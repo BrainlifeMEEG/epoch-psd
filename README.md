@@ -16,7 +16,7 @@
 
 > **Computes the multitaper power spectral density of epoched MEG/EEG data for each channel type, saves it as TSV tables and plots it.**
 
-Calls `Epochs.compute_psd(method='multitaper')` separately for the EEG, gradiometer and magnetometer channels present in the data, averages the PSD over epochs and converts it to dB (EEG in µV²/Hz, gradiometers in (fT/cm)²/Hz, magnetometers in fT²/Hz). It saves one TSV table per channel type (channels × frequencies), a plot of these PSDs (`psd_computed.png`) and the MNE-Python PSD plot of all data channels (`psd_mne.png`); `product.json` shows the two plots. Use it to inspect the spectrum of epoched data. It needs an epoched `.fif` file with at least two of the channel types EEG, gradiometers and magnetometers (see Limitations).
+Calls `Epochs.compute_psd(method='multitaper')` separately for the EEG, gradiometer and magnetometer channels present in the data, averages the PSD over epochs and converts it to dB (EEG in µV²/Hz, gradiometers in (fT/cm)²/Hz, magnetometers in fT²/Hz). It saves one TSV table per channel type (channels × frequencies), a plot of these PSDs (`psd_computed.png`) and the MNE-Python PSD plot of all data channels (`psd_mne.png`); `product.json` shows the two plots. Use it to inspect the spectrum of epoched data. It needs an epoched `.fif` file with at least one of the channel types EEG, gradiometers and magnetometers.
 
 | | |
 |---|---|
@@ -48,8 +48,8 @@ Calls `Epochs.compute_psd(method='multitaper')` separately for the EEG, gradiome
 |---|---|---|---|
 | `fmin` | number | `required` | Lower frequency bound (Hz) of the PSD. A blank value stops the App with an error message in `product.json`. |
 | `fmax` | number | `required` | Upper frequency bound (Hz) of the PSD. A blank value stops the App with an error message in `product.json`. |
-| `tmin` | number | `required` | Start time (s) of the window of each epoch used for the PSD. Blank means the start of the epoch; `0` is treated like blank. |
-| `tmax` | number | `required` | End time (s) of the window of each epoch used for the PSD. Blank means the end of the epoch; `0` is treated like blank. |
+| `tmin` | number | `None` | Start time (s) of the window of each epoch used for the PSD. Blank or absent means the start of the epoch; `0` is a valid value. |
+| `tmax` | number | `None` | End time (s) of the window of each epoch used for the PSD. Blank or absent means the end of the epoch; `0` is a valid value. |
 | `bandwidth` | number | `required` | Bandwidth (Hz) of the multitaper windowing function. Blank (`None`) uses the MNE default. |
 | `adaptive` | boolean | `required` | Use adaptive weights to combine the tapered spectra into the PSD (slower). Blank behaves as `false`. |
 | `low_bias` | boolean | `required` | Only use tapers with more than 90% spectral concentration within the bandwidth. Blank behaves as `false`. |
@@ -110,14 +110,14 @@ You need Singularity/Apptainer, which pulls the image `brainlifemeeg/mne:1.12.1`
 
 ## Configuration Parameters
 
-The input path is the config key `epo` (an epoched `.fif` file); a missing or blank `epo`, `fmin` or `fmax` stops the App with an error message in `product.json`. The other keys are the multitaper parameters below. The App reads every one of them directly, so each must be present in `config.json` (an absent key raises a `KeyError`), and `load_config()` converts blank strings to `None` before use; the `config.json` shipped with the App holds example values, not defaults. A blank value works for `tmin`, `tmax` and `bandwidth`, and for `adaptive`, `low_bias` and `proj`, where it behaves as `false`; a blank `normalization` is rejected by MNE.
+The input path is the config key `epo` (an epoched `.fif` file); a missing or blank `epo`, `fmin` or `fmax` stops the App with an error message in `product.json`. The other keys are the multitaper parameters below. The App reads every one of them except `tmin` and `tmax` directly, so each of those must be present in `config.json` (an absent key raises a `KeyError`; an absent `tmin` or `tmax` is treated as blank), and `load_config()` converts blank strings to `None` before use; the `config.json` shipped with the App holds example values, not defaults. A blank value works for `tmin`, `tmax` and `bandwidth`, and for `adaptive`, `low_bias` and `proj`, where it behaves as `false`; a blank `normalization` is rejected by MNE.
 
 | key | type | default | description |
 |---|---|---|---|
 | `fmin` | number | `required` | Lower frequency bound (Hz) of the PSD. A blank value stops the App with an error message in `product.json`. |
 | `fmax` | number | `required` | Upper frequency bound (Hz) of the PSD. A blank value stops the App with an error message in `product.json`. |
-| `tmin` | number | `required` | Start time (s) of the window of each epoch used for the PSD. Blank means the start of the epoch; `0` is treated like blank. |
-| `tmax` | number | `required` | End time (s) of the window of each epoch used for the PSD. Blank means the end of the epoch; `0` is treated like blank. |
+| `tmin` | number | `None` | Start time (s) of the window of each epoch used for the PSD. Blank or absent means the start of the epoch; `0` is a valid value. |
+| `tmax` | number | `None` | End time (s) of the window of each epoch used for the PSD. Blank or absent means the end of the epoch; `0` is a valid value. |
 | `bandwidth` | number | `required` | Bandwidth (Hz) of the multitaper windowing function. Blank (`None`) uses the MNE default. |
 | `adaptive` | boolean | `required` | Use adaptive weights to combine the tapered spectra into the PSD (slower). Blank behaves as `false`. |
 | `low_bias` | boolean | `required` | Only use tapers with more than 90% spectral concentration within the bandwidth. Blank behaves as `false`. |
@@ -130,7 +130,7 @@ For each of the channel types EEG, gradiometers and magnetometers that the epoch
 
 ## Limitations
 
-- `psd_computed.png` has one panel per channel type, and the plotting code needs at least two of the types EEG, gradiometers and magnetometers. With epochs that hold exactly one of them (for example EEG-only epochs), the App stops with a `TypeError` after writing that type's `psd.tsv`, and no `product.json` is produced. With none of the three types it also fails.
+- `psd_computed.png` has one panel per channel type among EEG, gradiometers and magnetometers. With none of the three types in the epochs, the App stops with an error message in `product.json` and writes no tables.
 - The multitaper PSD is computed with one job (`n_jobs=1`); `adaptive` weighting can be slow on large data sets.
 
 ## Citing

@@ -62,8 +62,8 @@ epochs = mne.read_epochs(fname)
 fmin = config['fmin']
 fmax = config['fmax']
 # Advanced parameters
-tmin = config['tmin'] if config['tmin'] else None
-tmax = config['tmax'] if config['tmax'] else None
+tmin = config.get('tmin')
+tmax = config.get('tmax')
 
 bandwidth = config['bandwidth']
 adaptive = config['adaptive']
@@ -86,12 +86,21 @@ psd_paths = []
 if picks == None:
 
     # FIGURE 1
-    # Number of subplots
+    # Number of subplots: one per channel type present
     bb = 0
     for i in ['grad', 'mag', 'eeg']:
         if i in ch_types: bb = bb + 1
+    if bb == 0:
+        product_items = []
+        add_info_to_product(product_items,
+                            f'No EEG, gradiometer or magnetometer channels in the epochs (channel types: {list(ch_types)})',
+                            'error')
+        create_product_json(product_items)
+        sys.exit(1)
     plt.figure(1)
-    fig, axs = plt.subplots(bb)
+    # squeeze=False keeps axs a 2-D array even for a single channel type
+    fig, axs = plt.subplots(bb, squeeze=False)
+    axs = axs[:, 0]
     fig.subplots_adjust(hspace=.5, wspace=.2)
 
     aa = 0
