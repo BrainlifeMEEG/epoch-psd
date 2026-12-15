@@ -21,7 +21,7 @@ Calls `Epochs.compute_psd(method='multitaper')` separately for the EEG, gradiome
 | | |
 |---|---|
 | **Inputs** | `neuro/meeg/mne/epochs` |
-| **Outputs** | `neuro/meeg/psd` · `raw` |
+| **Outputs** | `neuro/meeg/psd` |
 | **Container** | `brainlifemeeg/mne:1.12.1` |
 | **Resources** | 8 CPUs · 0.17 h walltime |
 | **Run it** | [doi.org/10.25663/brainlife.app.587](https://doi.org/10.25663/brainlife.app.587) |
@@ -39,7 +39,7 @@ Calls `Epochs.compute_psd(method='multitaper')` separately for the EEG, gradiome
 | `out_psd_eeg` | `neuro/meeg/psd` (tags `psd`, `eeg`, `epoched`) | PSD of the EEG channels in dB (`psd.tsv`), written only if the data contain EEG channels. |
 | `out_psd_grad` | `neuro/meeg/psd` (tags `psd`, `grad`, `epoched`) | PSD of the gradiometers in dB (`psd.tsv`), written only if the data contain gradiometers. |
 | `out_psd_mag` | `neuro/meeg/psd` (tags `psd`, `mag`, `epoched`) | PSD of the magnetometers in dB (`psd.tsv`), written only if the data contain magnetometers. |
-| `out_figs` | `raw` (tags `psd_image`, `epoched`) | PSD plots: computed PSD per channel type (`psd_computed.png`) and MNE-Python PSD plot (`psd_mne.png`). |
+| `out_figs` | — | PSD plots: computed PSD per channel type (`psd_computed.png`) and MNE-Python PSD plot (`psd_mne.png`); not archived, shown in `product.json`. |
 
 <details>
 <summary><b>Parameters</b> (9)</summary>
@@ -68,7 +68,7 @@ Calls `Epochs.compute_psd(method='multitaper')` separately for the EEG, gradiome
 2. Select the input `epo`: a `neuro/meeg/mne/epochs` dataset from your project.
 3. Set the frequency range `fmin` and `fmax`, and optionally the time window `tmin` and `tmax` and the multitaper parameters.
 4. Press **Execute**.
-5. The PSD tables (`psd.tsv`, one per channel type) and the two PSD plots are saved to your project.
+5. The PSD tables (`psd.tsv`, one per channel type) are saved to your project; the two PSD plots are shown on the process page.
 
 ### Locally
 
