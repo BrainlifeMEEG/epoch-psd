@@ -15,22 +15,3 @@ set -x
 
 #python main.py
 singularity exec docker://brainlifemeeg/mne:1.12.1 python3 main.py
-
-# Store PSD plot with alpha peak on product.json
-cat << EOF > product.json
-{
-    "brainlife": [
-       { 
-           "type": "image/png", 
-	       "name": "Power Spectral Density",
-           "base64": "$(base64 -w 0 out_figs/psd_mne.png)"
-       },
-       { 
-           "type": "image/png", 
-	       "name": "computed PSD",
-           "base64": "$(base64 -w 0 out_figs/psd_computed.png)"
-       }
-]
-}
-EOF
-
